@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MawjCraft ❤️ The Quest For Mawj</title>
+<meta name="description" content="A Minecraft-inspired romantic adventure created by Aloli for Mawj"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     LOADING SCREEN
+══════════════════════════════════════════════ -->
+<div id="loadingScreen" class="screen active">
+  <div class="loading-content">
+    <div class="mc-logo pixel-text">MawjCraft</div>
+    <div class="loading-subtitle">❤️ The Quest For Mawj ❤️</div>
+    <div class="loading-bar-wrap">
+      <div class="loading-bar" id="loadingBar"></div>
+    </div>
+    <div class="loading-msg" id="loadingMsg">Generating World...</div>
+    <button class="mc-btn" id="enterBtn" style="display:none" onclick="enterWorld()">▶ ENTER WORLD</button>
+  </div>
+  <div class="loading-hearts" id="loadingHearts"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MAIN GAME SCREEN
+══════════════════════════════════════════════ -->
+<div id="gameScreen" class="screen">
+
+  <!-- HUD TOP -->
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="player-info">
+        <div class="mc-char small" id="hudChar"></div>
+        <div>
+          <div class="pixel-text hud-name">علولي</div>
+          <div class="xp-bar-wrap"><div class="xp-bar" id="xpBar"></div></div>
+          <div class="hud-level pixel-text">LV <span id="playerLevel">1</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud-center pixel-text">MawjCraft</div>
+    <div class="hud-right">
+      <button class="hud-btn" onclick="toggleInventory()">🎒</button>
+      <button class="hud-btn" onclick="toggleAchievements()">🏆</button>
+      <button class="hud-btn" onclick="toggleLang()">🌐</button>
+    </div>
+  </div>
+
+  <!-- WORLD MAP -->
+  <div class="world-map" id="worldMap">
+
+    <!-- Floating particles -->
+    <canvas id="worldCanvas"></canvas>
+
+    <!-- Companion Cat -->
+    <div class="companion" id="companion" onclick="mochiSpeak()">
+      <div class="cat-pixel">🐱</div>
+      <div class="companion-name pixel-text">Mochi</div>
+      <div class="cat-bubble" id="catBubble"></div>
+    </div>
+
+    <!-- ── ZONE TILES ── -->
+
+    <!-- Zone 1: Pink Cat -->
+    <div class="zone-tile" id="zone1" data-quest="1" onclick="openQuest(1)">
+      <div class="zone-icon">🐱</div>
+      <div class="zone-label pixel-text">The Pink Cat</div>
+      <div class="zone-status" id="zs1">?</div>
+    </div>
+
+    <!-- Zone 2: Rose Garden -->
+    <div class="zone-tile" id="zone2" data-quest="2" onclick="openQuest(2)">
+      <div class="zone-icon">🌹</div>
+      <div class="zone-label pixel-text">Rose Garden</div>
+      <div class="zone-status" id="zs2">?</div>
+    </div>
+
+    <!-- Zone 3: Memory Clock -->
+    <div class="zone-tile" id="zone3" data-quest="3" onclick="openQuest(3)">
+      <div class="zone-icon">🕐</div>
+      <div class="zone-label pixel-text">Memory Clock</div>
+      <div class="zone-status" id="zs3">?</div>
+    </div>
+
+    <!-- Zone 4: Memory Chests -->
+    <div class="zone-tile" id="zone4" data-quest="4" onclick="openQuest(4)">
+      <div class="zone-icon">📦</div>
+      <div class="zone-label pixel-text">Memory Chests</div>
+      <div class="zone-status" id="zs4">?</div>
+    </div>
+
+    <!-- Zone 5: Prayer Shrine -->
+    <div class="zone-tile" id="zone5" data-quest="5" onclick="openQuest(5)">
+      <div class="zone-icon">🤲</div>
+      <div class="zone-label pixel-text">Prayer Shrine</div>
+      <div class="zone-status" id="zs5">?</div>
+    </div>
+
+    <!-- Zone 6: Future Portals -->
+    <div class="zone-tile" id="zone6" data-quest="6" onclick="openQuest(6)">
+      <div class="zone-icon">🌀</div>
+      <div class="zone-label pixel-text">Future Portals</div>
+      <div class="zone-status" id="zs6">?</div>
+    </div>
+
+    <!-- Zone 7: Birthday Tower -->
+    <div class="zone-tile" id="zone7" data-quest="7" onclick="openQuest(7)">
+      <div class="zone-icon">🎂</div>
+      <div class="zone-label pixel-text">Birthday Tower</div>
+      <div class="zone-status" id="zs7">?</div>
+    </div>
+
+    <!-- Zone 8: Gallery House -->
+    <div class="zone-tile" id="zone8" data-quest="8" onclick="openQuest(8)">
+      <div class="zone-icon">🖼️</div>
+      <div class="zone-label pixel-text">Gallery House</div>
+      <div class="zone-status" id="zs8">?</div>
+    </div>
+
+    <!-- Zone 9: Distance Dragon -->
+    <div class="zone-tile boss-tile" id="zone9" data-quest="9" onclick="openQuest(9)">
+      <div class="zone-icon">🐉</div>
+      <div class="zone-label pixel-text">Distance Dragon</div>
+      <div class="zone-status" id="zs9">BOSS</div>
+    </div>
+
+    <!-- Love Counter floating -->
+    <div class="love-counter-hud" onclick="openQuest('counter')">
+      <div class="pixel-text lc-label">معاً منذ</div>
+      <div class="lc-time" id="lcDays">--</div>
+      <div class="pixel-text lc-unit">يوم ❤️</div>
+    </div>
+
+  </div><!-- /world-map -->
+
+  <!-- QUEST TRACKER -->
+  <div class="quest-tracker" id="questTracker">
+    <div class="pixel-text qt-title">📋 المهمة الحالية</div>
+    <div id="qtText">ابدأ مغامرتك!</div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-wrap">
+    <div class="pixel-text progress-label">Progress: <span id="progressPct">0</span>%</div>
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="mainProgress"></div></div>
+  </div>
+
+</div><!-- /gameScreen -->
+
+<!-- ══════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════ -->
+
+<!-- ── Q1: Pink Cat ── -->
+<div class="modal" id="modal1">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal(1)">✕</button>
+    <div class="modal-title pixel-text">🐱 The Pink Cat</div>
+    <div class="modal-body">
+      <div class="cat-scene">
+        <div class="big-cat">🐱</div>
+        <div class="cat-speech">مياو... علولي ترك رسالة إلج هنا ❤️</div>
+      </div>
+      <div class="mc-letter">
+        <p class="pixel-text letter-from">من: علولي</p>
+        <p class="pixel-text letter-to">إلى: موجة ❤️</p>
+        <p class="letter-body">يا موجة... أرسلت معي موشي ليوصلج هذي الرسالة.<br/><br/>
+        في عالم ماين كرافت وفي عالمنا الحقيقي، أنتِ أول شيء أفكر فيه كل يوم ❤️</p>
+      </div>
+      <button class="mc-btn green" onclick="completeQuest(1)">🐱 احتفظي بموشي!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Q2: Rose Garden ── -->
+<div class="modal" id="modal2">
+  <div class="modal-box wide">
+    <button class="modal-close" onclick="closeModal(2)">✕</button>
+    <div class="modal-title pixel-text">🌹 Rose Collection Quest</div>
+    <div class="modal-body">
+      <p class="quest-desc">اجمعي ١٠ وردات — كل وردة تحمل سبباً أحبج فيه</p>
+      <div class="rose-grid" id="roseGrid">
+        <!-- Generated by JS -->
+      </div>
+      <div class="rose-counter pixel-text">وردات: <span id="rosesCollected">0</span>/10</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Q3: Memory Clock ── -->
+<div class="modal" id="modal3">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal(3)">✕</button>
+    <div class="modal-title pixel-text">🕐 Memory Clock</div>
+    <div class="modal-body">
+      <p class="quest-desc">اضبطي الساعة على 03:35 AM — اللحظة التي بدأت فيها حكايتنا</p>
+      <div class="clock-wrap">
+        <div class="mc-clock">
+          <div class="clock-face">
+            <div class="clock-display" id="clockDisplay">12:00</div>
+            <div class="clock-period" id="clockPeriod">AM</div>
+          </div>
+          <div class="clock-controls">
+            <button class="mc-btn small" onclick="adjustClock('hour', 1)">▲ ساعة</button>
+            <button class="mc-btn small" onclick="adjustClock('min', 1)">▲ دقيقة</button>
+            <button class="mc-btn small" onclick="togglePeriod()">AM/PM</button>
+          </div>
+          <div class="clock-controls">
+            <button class="mc-btn small red" onclick="adjustClock('hour', -1)">▼</button>
+            <button class="mc-btn small red" onclick="adjustClock('min', -1)">▼</button>
+          </div>
+        </div>
+      </div>
+      <div class="clock-hint pixel-text">💡 اضبطيها على 03:35 AM</div>
+      <div id="clockResult" class="hidden">
+        <p class="success-msg">هنا بدأت الحكاية... بإيموجي بسيط غيّر كل شيء ❤️</p>
+        <button class="mc-btn green" onclick="completeQuest(3)">✅ تم!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Q4: Memory Chests ── -->
+<div class="modal" id="modal4">
+  <div class="modal-box wide">
+    <button class="modal-close" onclick="closeModal(4)">✕</button>
+    <div class="modal-title pixel-text">📦 Memory Chests</div>
+    <div class="modal-body">
+      <p class="quest-desc">افتحي الصناديق لاكتشاف ذكرياتنا</p>
+      <div class="chests-grid" id="chestsGrid">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Q5: Prayer Shrine ── -->
+<div class="modal" id="modal5">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal(5)">✕</button>
+    <div class="modal-title pixel-text">🤲 Prayer Shrine</div>
+    <div class="modal-body">
+      <div class="shrine-scene">
+        <div class="shrine-glow">✨</div>
+        <div class="prayer-text">
+          اللهم احفظ موجة وأسعد قلبها ووفقها واجمعني بها على خير واجعلني سبباً في سعادتها كما جعلتها سبباً في سعادتي ❤️
+        </div>
+        <div class="shrine-glow">✨</div>
+      </div>
+      <button class="mc-btn green" onclick="completeQuest(5)">🤲 آمين</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Q6: Future Portals ── -->
+<div class="modal" id="modal6">
+  <div class="modal-box wide">
+    <button class="modal-close" onclick="closeModal(6)">✕</button>
+    <div class="modal-title pixel-text">🌀 Future Portals</div>
+    <div class="modal-body">
+      <p class="quest-desc">بواباتنا نحو المستقبل</p>
+      <div class="portals-wrap">
+        <div class="portal-card" onclick="enterPortal('mecca')">
+          <div class="portal-glow purple"></div>
+          <div class="portal-icon">🕌</div>
+          <div class="portal-name pixel-text">مكة المكرمة</div>
+          <div class="portal-dream">زيارة مكة المكرمة معاً</div>
+        </div>
+        <div class="portal-card" onclick="enterPortal('italy')">
+          <div class="portal-glow blue"></div>
+          <div class="portal-icon">🇮🇹</div>
+          <div class="portal-name pixel-text">إيطاليا</div>
+          <div class="portal-dream">السفر معاً واستكشاف العالم</div>
+        </div>
+      </div>
+      <div class="future-goals-grid">
+        <div class="pixel-text fg-title">أحلامنا معاً 🌟</div>
+        <div class="fg-list" id="fgList"></div>
+      </div>
+      <button class="mc-btn green" onclick="completeQuest(6)" id="q6CompleteBtn" style="display:none">✅ تم!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Q7: Birthday Tower ── -->
+<div class="modal" id="modal7">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal(7)">✕</button>
+    <div class="modal-title pixel-text">🎂 Birthday Tower</div>
+    <div class="modal-body">
+      <div class="bday-scene">
+        <div class="bday-cake">🎂</div>
+        <div class="bday-title pixel-text">عيد ميلاد موجة</div>
+        <div class="bday-date">٢١ أغسطس ٢٠٢٦</div>
+        <div class="bday-countdown-grid">
+          <div class="bday-unit"><span class="bday-num pixel-text" id="bdDays">--</span><span class="bday-lbl">يوم</span></div>
+          <div class="bday-unit"><span class="bday-num pixel-text" id="bdHours">--</span><span class="bday-lbl">ساعة</span></div>
+          <div class="bday-unit"><span class="bday-num pixel-text" id="bdMins">--</span><span class="bday-lbl">دقيقة</span></div>
+        </div>
+        <div class="bday-wish">اللهم أدم فرحها وسعادتها 🤍</div>
+      </div>
+      <button class="mc-btn green" onclick="completeQuest(7)">🎂 تم!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Q8: Gallery House ── -->
+<div class="modal" id="modal8">
+  <div class="modal-box wide">
+    <button class="modal-close" onclick="closeModal(8)">✕</button>
+    <div class="modal-title pixel-text">🖼️ Gallery House</div>
+    <div class="modal-body">
+      <p class="quest-desc">لوحات ذكرياتنا — أضيفي صورك هنا 🌹</p>
+      <div class="mc-gallery" id="mcGallery">
+        <!-- Placeholder paintings -->
+      </div>
+      <label class="mc-btn upload-btn">
+        + إضافة صورة
+        <input type="file" id="galleryUpload" accept="image/*" multiple onchange="handleGalleryUpload(event)" style="display:none"/>
+      </label>
+      <button class="mc-btn green" onclick="completeQuest(8)">✅ تم!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Q9: Distance Dragon ── -->
+<div class="modal" id="modal9">
+  <div class="modal-box wide">
+    <button class="modal-close" onclick="closeModal(9)">✕</button>
+    <div class="modal-title pixel-text">🐉 Distance Dragon</div>
+    <div class="modal-body">
+      <div class="dragon-arena">
+        <div class="dragon-wrap">
+          <div class="dragon-sprite" id="dragonSprite">🐉</div>
+          <div class="dragon-hp-bar"><div class="dragon-hp-inner" id="dragonHp"></div></div>
+          <div class="pixel-text dragon-hp-txt">HP: <span id="dragonHpNum">100</span>/100</div>
+        </div>
+        <div class="vs-text pixel-text">VS</div>
+        <div class="player-arena-wrap">
+          <div class="player-sprite">🧑</div>
+          <div class="pixel-text">علولي ❤️</div>
+        </div>
+      </div>
+      <div class="attack-area">
+        <button class="mc-btn red attack-btn" onclick="attackDragon()">❤️ أرسلي قلباً!</button>
+        <div class="pixel-text hearts-sent">قلوب أُرسلت: <span id="heartsSent">0</span></div>
+      </div>
+      <div id="dragonVictory" class="hidden victory-msg">
+        <p class="pixel-text">لم أهزم التنين... هزمناه نحن ❤️</p>
+        <button class="mc-btn green" onclick="completeQuest(9)">🏆 نصر!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Love Counter Modal ── -->
+<div class="modal" id="modalCounter">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('counter')">✕</button>
+    <div class="modal-title pixel-text">❤️ عداد الحب</div>
+    <div class="modal-body">
+      <p class="quest-desc">من ٢٠ يونيو ٢٠٢٦</p>
+      <div class="counter-grid">
+        <div class="c-unit"><span class="c-num pixel-text" id="cDays">0</span><span class="c-lbl">يوم</span></div>
+        <div class="c-unit"><span class="c-num pixel-text" id="cHours">00</span><span class="c-lbl">ساعة</span></div>
+        <div class="c-unit"><span class="c-num pixel-text" id="cMins">00</span><span class="c-lbl">دقيقة</span></div>
+        <div class="c-unit"><span class="c-num pixel-text" id="cSecs">00</span><span class="c-lbl">ثانية</span></div>
+      </div>
+      <p class="counter-note">كل ثانية تمر أحبكِ فيها أكثر ❤️</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── Inventory ── -->
+<div class="modal" id="inventoryModal">
+  <div class="modal-box wide">
+    <button class="modal-close" onclick="toggleInventory()">✕</button>
+    <div class="modal-title pixel-text">🎒 حقيبة علولي</div>
+    <div class="modal-body">
+      <div class="inventory-grid" id="inventoryGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Achievements ── -->
+<div class="modal" id="achievementsModal">
+  <div class="modal-box wide">
+    <button class="modal-close" onclick="toggleAchievements()">✕</button>
+    <div class="modal-title pixel-text">🏆 الإنجازات</div>
+    <div class="modal-body">
+      <div class="achievements-list" id="achievementsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Secret Ending ── -->
+<div class="modal" id="secretModal">
+  <div class="modal-box wide secret-ending">
+    <div class="secret-sky" id="secretSky"></div>
+    <div class="modal-body secret-body">
+      <div class="secret-chars">
+        <div class="mc-char-ali">
+          <!-- Ali pixel character -->
+          <div class="pixel-char ali-char"></div>
+          <div class="pixel-text char-name">علولي</div>
+        </div>
+        <div class="hearts-between">❤️ 🌹 ❤️</div>
+        <div class="mc-char-mawj">
+          <!-- Mawj pixel character -->
+          <div class="pixel-char mawj-char"></div>
+          <div class="pixel-text char-name">موجة</div>
+        </div>
+      </div>
+      <div class="secret-msg">
+        يا موجة... ربما كانت هذه مجرد لعبة...<br/>
+        لكن مشاعري تجاهج حقيقية أكثر من أي شيء آخر ❤️
+      </div>
+      <div class="final-msg pixel-text">
+        حبيبتي موجة، أحبج وأعشقج، وانتي تكمليني ❤️
+      </div>
+      <div class="signature">Made With Love By علولي ❤️</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Notification Toast ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── Floating hearts canvas ── -->
+<canvas id="heartsCanvas" style="position:fixed;top:0;left:0;pointer-events:none;z-index:9999;"></canvas>
+
+<script src="script.js"></script>
+</body>
+</html>
